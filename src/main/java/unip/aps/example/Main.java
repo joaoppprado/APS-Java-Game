@@ -3,58 +3,173 @@ package unip.aps.example;
 import java.util.Scanner;
 
 public class Main {
+    private static final Scanner sc = new Scanner(System.in);
+
+    private static Jogador jogador;
+    private static Loja loja;
+    private static Instituicao instituicao;
+    private static Dias dias;
 
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
+        iniciar();
+        loop();
+
+        sc.close();
+    }
+
+    public static void iniciar() {
+        exibirIntro();
 
         System.out.print("Digite seu nome: ");
-        Jogador jogador = new Jogador(sc.nextLine());
+        String nome = sc.nextLine();
 
-        Aliado aliado = new Aliado("ONG Verde");
-        Vilao vilao = new Vilao("Poluidor X");
-        Instituicao instituicao = new Instituicao("Prefeitura", 100);
+        jogador = new Jogador(nome);
+        loja = new Loja();
 
-        boolean rodando = true;
+        int limiteDias = 3;
+        int tempoPorDia = 24;
+        int metaPontos = 500;
 
-        while (rodando) {
-            System.out.println("\n--- MENU ---");
+        dias = new Dias(limiteDias, tempoPorDia);
+        instituicao = new Instituicao("Prefeitura Verde", metaPontos);
+
+        System.out.println("\nVocê terá " + limiteDias + " dias para juntar pelo menos " + metaPontos + " pontos.");
+        System.out.println("Complete tarefas, compre itens e tente salvar a cidade!");
+
+        pausar();
+    }
+
+    public static void loop() {
+        while (!dias.jogoAcabou()) {
+            limparTerminal();
+
+            jogador.exibirStatus();
+
+            System.out.println("\n--- MENU PRINCIPAL ---");
             System.out.println("1 - Plantar árvores");
             System.out.println("2 - Limpar lixo");
             System.out.println("3 - Denunciar poluição");
-            System.out.println("4 - Falar com aliado");
-            System.out.println("5 - Encontrar vilão");
-            System.out.println("6 - Avaliação");
-            System.out.println("0 - Sair");
+            System.out.println("4 - Loja");
+            System.out.println("5 - Ver inventário");
+            System.out.println("0 - Encerrar jogo");
+            System.out.print("Escolha: ");
 
-            int op = sc.nextInt();
+            int opcao = lerInteiro();
 
-            switch (op) {
+            switch (opcao) {
                 case 1:
-                    jogador.realizarMissao(new MissaoPlantio(5));
+                    executarTarefa(new MissaoPlantio());
                     break;
+
                 case 2:
-                    jogador.realizarMissao(new MissaoLimpeza(10));
+                    executarTarefa(new MissaoLimpeza());
                     break;
+
                 case 3:
-                    jogador.realizarMissao(new MissaoDenuncia());
+                    executarTarefa(new MissaoDenuncia());
                     break;
+
                 case 4:
-                    aliado.interagir();
-                    aliado.concederRecompensa(jogador);
+                    abrirLoja();
                     break;
+
                 case 5:
-                    vilao.interagir();
-                    vilao.sabotar();
+                    jogador.exibirInventario();
+                    pausar();
                     break;
-                case 6:
-                    instituicao.avaliarJogador(jogador);
-                    break;
+
                 case 0:
-                    rodando = false;
+                    System.out.println("Você decidiu encerrar o jogo antes do fim.");
+                    dias.consumirTempo(9999);
+                    break;
+
+                default:
+                    System.out.println("Opção inválida.");
+                    pausar();
                     break;
             }
         }
 
-        sc.close();
+        limparTerminal();
+        instituicao.avaliarJogador(jogador);
+    }
+
+    private static void executarTarefa(Missao missao) {
+        ResultadoMissao resultado = jogador.realizarMissao(missao);
+
+        if (resultado.isConcluida()) {
+            dias.consumirTempo(resultado.getTempoGasto());
+        }
+
+        pausar();
+    }
+
+    private static void abrirLoja() {
+        boolean comprando = true;
+
+        while (comprando) {
+            limparTerminal();
+
+            jogador.exibirStatus();
+            loja.exibirCatalogo();
+
+            System.out.print("Escolha um item para comprar: ");
+            int opcao = lerInteiro();
+
+            if (opcao == 0) {
+                comprando = false;
+            } else {
+                loja.comprar(jogador, opcao);
+                pausar();
+            }
+        }
+    }
+
+    public static int lerInteiro() {
+        while (!sc.hasNextInt()) {
+            System.out.println("Entrada inválida. Digite um número.");
+            sc.next();
+            System.out.print("Escolha: ");
+        }
+
+        int valor = sc.nextInt();
+        sc.nextLine();
+
+        return valor;
+    }
+
+    public static void limparTerminal() {
+        try {
+            String os = System.getProperty("os.name").toLowerCase();
+
+            if (os.contains("win")) {
+                new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
+            } else {
+                System.out.print("\033[H\033[2J");
+                System.out.flush();
+            }
+        } catch (Exception e) {
+            for (int i = 0; i < 50; i++) {
+                System.out.println();
+            }
+        }
+    }
+
+    public static void pausar() {
+        System.out.println("\nPressione ENTER para continuar...");
+        sc.nextLine();
+    }
+
+    public static void exibirIntro() {
+        System.out.println("""
+                   ____  ____  ____ 
+                  |  _ \\|  _ \\/ ___|
+                  | |_) | |_) | |  _
+                  |  _ <|  __/| |_| |
+                  |_| \\_\\_|    \\____|
+                  
+                  ECO WARRIORS
+                  Um RPG de texto sobre sustentabilidade
+                """);
     }
 }

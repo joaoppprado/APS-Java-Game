@@ -2,16 +2,19 @@ package unip.aps.example;
 
 public abstract class Missao {
     protected String titulo;
-    protected int pontos;
 
-    public Missao(String titulo, int pontos) {
+    public Missao(String titulo) {
         this.titulo = titulo;
-        this.pontos = pontos;
     }
 
-    public abstract int executar();
+    public abstract ResultadoMissao executar(Jogador jogador);
 
     public String getTitulo() {
+        return titulo;
+    }
+
+    @Override
+    public String toString() {
         return titulo;
     }
 }

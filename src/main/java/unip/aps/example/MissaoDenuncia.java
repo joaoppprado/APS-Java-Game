@@ -1,14 +1,24 @@
 package unip.aps.example;
 
+import java.util.Random;
+
 public class MissaoDenuncia extends Missao {
+    private static final Random random = new Random();
 
     public MissaoDenuncia() {
-        super("Denunciar Poluição", 60);
+        super("Denúncia de Poluição");
     }
 
     @Override
-    public int executar() {
-        System.out.println("Você denunciou um caso de poluição 🚨");
-        return pontos;
+    public ResultadoMissao executar(Jogador jogador) {
+        int pontosGanhos = random.nextInt(26) + 25;
+        int tempoGasto = random.nextInt(3) + 1;
+
+        jogador.adicionarDenunciaFeita();
+
+        System.out.println("Você registrou uma denúncia ambiental.");
+        System.out.println("As autoridades foram notificadas.");
+
+        return new ResultadoMissao(pontosGanhos, tempoGasto, true);
     }
 }
