@@ -1,4 +1,4 @@
-package unip.aps.example;
+package unip.aps;
 
 public class ResultadoMissao {
     private int pontosGanhos;

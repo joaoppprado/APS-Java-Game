@@ -1,4 +1,4 @@
-package unip.aps.example;
+package unip.aps;
 
 public abstract class Personagem implements Recompensavel {
     protected String nome;
